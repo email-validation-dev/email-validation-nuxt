@@ -1,0 +1,49 @@
+{
+  "name": "@email-validation/nuxt",
+  "version": "1.0.4",
+  "description": "Check the email address of a Nuxt server route with the email-validation.org API before your code runs.",
+  "keywords": [
+    "nuxt",
+    "nitro",
+    "h3",
+    "email",
+    "email-validation",
+    "email-verification",
+    "signup"
+  ],
+  "homepage": "https://email-validation.org/",
+  "author": "Email Validation LLC <support@email-validation.org>",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "peerDependencies": {
+    "h3": "^1.15.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/email-validation-dev/email-validation-nuxt.git"
+  },
+  "bugs": {
+    "email": "support@email-validation.org"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
