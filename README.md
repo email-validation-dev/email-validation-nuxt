@@ -23,13 +23,14 @@ weaknesses](https://github.com/h3js/h3/security/advisories) of high severity, in
   beside it, inside the handler: `{ apiKey: useRuntimeConfig(event).evApiKey, region: 'eu' }`.
 - **Fails open.** If our API cannot answer (timeout, network, our error, no key, a 429 pause), the route goes on as
   if the address were fine. `failOpen: false` refuses instead, with status 503.
-- **Stops `invalid` and `disposable` by default** (`stopOn` changes it; `valid` always goes through; an `unknown`
-  caused by our own timeout or error never stops anyone).
+- **Stops `invalid` and `disposable` by default** (`stopOn` changes it; `stopOnRemove: true` also stops
+  known spam traps and complainers, which are `valid` with the action `remove`; an `unknown` caused by our
+  own timeout or error never stops anyone).
 - **Says when it cannot check.** With a missing or refused key, or no credits left, every address goes through and your
   server's log has one line, at most one an hour from each running instance, that starts with
   `email-validation.org: addresses are not checked`.
-- **Never logs the address or the key.** The address and the key never reach a log, an error or the outcome you get (only `didYouMean`, a
-  suggested correction, is an address: show it, do not log it).
+- **Never logs the address or the key.** The address and the key never reach a log, an error or the outcome you get (only the
+  suggested correction, in `didYouMean` and in our own `message`, is an address: show it, do not log it).
 
 ## Quickstart
 
@@ -37,7 +38,7 @@ weaknesses](https://github.com/h3js/h3/security/advisories) of high severity, in
 // server/utils/email.ts (Nuxt auto-imports server/utils)
 import { createEmailAssert } from '@email-validation/nuxt';
 
-export const assertEmail = createEmailAssert(); // once: a 429 pause is shared by its requests
+export const assertEmail = createEmailAssert({ stopOnRemove: true }); // once: a 429 pause is shared by its requests
 ```
 
 ```ts
@@ -61,7 +62,7 @@ try {
 }
 ```
 
-`code` is `email_invalid`, `email_disposable`, `email_catch_all`, `email_unknown` or `email_unavailable`. For your own
+`code` is `email_invalid`, `email_disposable`, `email_refused` (stopped only by `stopOnRemove`), `email_catch_all`, `email_unknown` or `email_unavailable`. For your own
 answer instead, `createEmailCheck(options)` returns the outcome and never throws; `emailError(outcome)` builds the
 refusal from a stopped one. `assertEmail(value, { field: 'work_email' })` names another field in the refusal.
 
@@ -74,11 +75,12 @@ refusal from a stopped one. `assertEmail(value, { field: 'work_email' })` names 
 | `apiKey` | `EV_API_KEY` | your key; pass `region` beside it (keys need the "Validate addresses" permission) |
 | `region` | `EV_REGION`, else `us` | `eu` sends checks to `https://api-eu.email-validation.org` (EU data residency; same key and credits); nothing is checked with any other value, a blank one too |
 | `stopOn` | `['invalid', 'disposable']` | the statuses that stop: any of `invalid`, `disposable`, `catch_all`, `unknown`; `[]` stops nothing |
+| `stopOnRemove` | `false` | `true`, as in the samples above, also stops every result with the action `remove`, whatever its status and whatever `stopOn` says: a known spam trap or complainer is `valid` with `remove`. An `unknown` result is never stopped by it |
 | `failOpen` | `true` | `false`: a check that cannot finish refuses with 503 and `email_unavailable` |
 | `timeoutMs` | `8000` | how long the request waits for our answer; nothing is retried |
 | `apiTimeout` | `5` | seconds our API may spend on the check (5 to 15) |
 | `messages` | the package's | your own sentences, by verdict (`invalid`, `disposable`, `catch_all`, `unknown`, `unavailable`) |
-| `onResult` | none | called once with each outcome (no address, no key); its errors are ignored |
+| `onResult` | none | called once with each outcome: never the checked address or the key, but the suggested correction in `didYouMean` and in our own `message` is an address too, so do not log these two; its errors are ignored |
 | `fetch` | global `fetch` | for tests |
 
 ## What it does
@@ -86,7 +88,7 @@ refusal from a stopped one. `assertEmail(value, { field: 'work_email' })` names 
 One `POST /v1/validate` per call, to `https://api.email-validation.org` (or the EU host) only, with
 `Authorization: Bearer <key>`, `User-Agent: email-validation-nuxt/<version>`, the body `{"email": …, "timeout": 5}`,
 and redirects never followed. Not an address (`malformed`) or no value (`no_email`): nothing is sent and the route
-goes on; a file, or a list with an `@` in it, is refused unless `stopOn` is empty. After a 429 or 503 no
+goes on; a file, or a list with an `@` in it, is refused unless `stopOn` is empty and `stopOnRemove` is off. After a 429 or 503 no
 check is sent for the `Retry-After` time (30 seconds without one, at most 300). The
 outcome and the thrown error never hold the address or the key. The package does not read the request body itself:
 you pass the value, so h3's own body cache and limits apply as usual.
@@ -100,7 +102,7 @@ The package reads `EV_API_KEY` and `EV_REGION` from `process.env` only. Where yo
 // nuxt.config.ts: runtimeConfig: { evApiKey: '' }; Nuxt fills it from NUXT_EV_API_KEY, not from EV_API_KEY
 export default defineEventHandler(async (event) => {
   const { evApiKey } = useRuntimeConfig(event);
-  const assertEmail = createEmailAssert({ apiKey: evApiKey, region: 'eu' }); // or 'us'
+  const assertEmail = createEmailAssert({ apiKey: evApiKey, region: 'eu', stopOnRemove: true }); // or 'us'
   // …
 });
 ```

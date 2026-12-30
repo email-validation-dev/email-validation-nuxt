@@ -1,11 +1,11 @@
 import { type EmailCheckOptions, type EmailCheckOutcome } from './check.ts';
-export { API_ORIGINS, createEmailCheck, DEFAULT_API_TIMEOUT, DEFAULT_STOP_ON, DEFAULT_TIMEOUT_MS, describeOutcome, type EmailCheckOptions, type EmailCheckOutcome, type FetchFn, MESSAGES, NEVER_STOP_REASONS, type Region, STATUSES, STOPPABLE, type Status, type StoppableStatus, UNAVAILABLE, type Unchecked, type Verdict, } from './check.ts';
+export { type Action, API_ORIGINS, createEmailCheck, DEFAULT_API_TIMEOUT, DEFAULT_STOP_ON, DEFAULT_TIMEOUT_MS, describeOutcome, type EmailCheckOptions, type EmailCheckOutcome, type FetchFn, MESSAGES, NEVER_STOP_REASONS, type Region, STATUSES, STOPPABLE, type Status, type StoppableStatus, UNAVAILABLE, type Unchecked, type Verdict, } from './check.ts';
 export { PACKAGE, USER_AGENT, VERSION } from './version.ts';
 /** What the error's `data` holds after a refusal (the client's `$fetch` error: `error.data.data.emailError`). */
 export interface EmailError {
     /** The field that holds the address (the `field` you passed, else `email`). */
     field: string;
-    /** `email_invalid`, `email_disposable`, `email_catch_all`, `email_unknown` or `email_unavailable`. */
+    /** `email_invalid`, `email_disposable`, `email_refused`, `email_catch_all`, `email_unknown` or `email_unavailable`. */
     code: string;
     /** The sentence for the person (yours from `messages`, else the package's). */
     message: string;
