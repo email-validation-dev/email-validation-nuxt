@@ -2,7 +2,12 @@
 
 All notable changes to `@email-validation/nuxt`. Semantic Versioning.
 
-## [1.1.3] - 2027-01-02
+## [1.1.4] - 2027-01-02
+
+- Tried in a small app on Nuxt 4.7.1, with a stand-in for our API. The code is the same. Please update
+  to 1.1.4.
+
+## [1.1.3] - 2027-01-01
 
 - An answer counts only when it is about the address that was asked and has a status and an action of ours. Any other is
   `unexpected_response`: the address counts as not checked, and `failOpen` decides. Before, its verdict was taken for the

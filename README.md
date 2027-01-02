@@ -9,7 +9,8 @@ Install it in your Nuxt app (it has no dependencies; `h3` is a peer your app alr
 npm install @email-validation/nuxt
 ```
 
-Tested against a stand-in of Nuxt's `createError` written from its source, not yet in a real Nuxt app.
+We ran it in a small app on Nuxt 4.7.1 (h3 1.15.11) on January 1, 2027, built and served on Node.js 24, with a stand-in
+for our API. We have not yet tried it in a browser or in a real production app.
 
 **Have a Nuxt older than 4.5.1? Update it: `npm install nuxt@4`.** Older versions have [published
 weaknesses](https://github.com/nuxt/nuxt/security/advisories) of high severity.
